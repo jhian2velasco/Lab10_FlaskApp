@@ -59,7 +59,11 @@ def contact():
 @app.route('/register', methods=['GET', 'POST'])
 def register():
     form = RegisterForm()
-    if form.validate_on_submit():
+    if form.validate_on_submit():existing_user = User.query.filter_by(email=form.email.data).first()
+
+    if existing_user:
+        flash("Email already registered.")
+        return redirect(url_for('register'))
         hashed_pw = generate_password_hash(form.password.data)
         user = User(email=form.email.data, password=hashed_pw)
         db.session.add(user)
@@ -97,8 +101,8 @@ def logout():
 @app.route('/students')
 @login_required
 def students():
-    student_list = Student.query.all()
-    return render_template('students.html', students=student_list)
+    students = Student.query.order_by(Student.full_name).all()
+    return render_template('students.html', students=students)
 
 # Add new student
 @app.route('/add-student', methods=['POST'])
@@ -119,6 +123,10 @@ def delete_student(id):
  db.session.delete(student)
  db.session.commit()
  return redirect(url_for('students'))
+
+@app.errorhandler(404)
+def page_not_found(e):
+    return render_template('404.html'), 404
 
 # Step 9: Run the application and create the database if not yet created
 if __name__ == '__main__':

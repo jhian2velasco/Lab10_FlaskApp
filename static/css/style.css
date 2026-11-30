@@ -40,4 +40,10 @@ button {
 button:hover {
  background-color: #EC7A1C; /* Vibrant Orange */
 }
-
+nav a:hover {
+    text-decoration: underline;
+    color: #FFA500;
+}
+form div {
+    margin-bottom: 10px;
+}
